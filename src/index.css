@@ -3225,3 +3225,271 @@ select.coil-month-filter {
       var(--shadow);
   }
 }
+
+/* Natal especial: cenário de inverno e detalhes festivos no app. */
+body {
+  background-image:
+    radial-gradient(ellipse at 5% 8%, rgba(22, 113, 70, 0.075), transparent 28%),
+    radial-gradient(ellipse at 94% 14%, rgba(201, 20, 29, 0.06), transparent 24%),
+    radial-gradient(circle, rgba(255, 255, 255, 0.72) 1px, transparent 1.8px),
+    radial-gradient(circle, rgba(255, 255, 255, 0.48) 1px, transparent 1.8px);
+  background-attachment: fixed;
+  background-position:
+    center,
+    center,
+    0 0,
+    26px 34px;
+  background-size:
+    auto,
+    auto,
+    54px 58px,
+    83px 91px;
+}
+
+:root.dark body {
+  background-image:
+    radial-gradient(ellipse at 5% 8%, rgba(22, 113, 70, 0.13), transparent 28%),
+    radial-gradient(ellipse at 94% 14%, rgba(201, 20, 29, 0.1), transparent 24%),
+    radial-gradient(circle, rgba(255, 255, 255, 0.1) 1px, transparent 1.8px),
+    radial-gradient(circle, rgba(255, 255, 255, 0.07) 1px, transparent 1.8px);
+}
+
+.top {
+  overflow: visible;
+  border: 1px solid rgba(212, 173, 86, 0.78);
+  border-top: 5px solid #b91425;
+  background-image: linear-gradient(110deg, rgba(15, 86, 59, 0.045), transparent 35%);
+  box-shadow:
+    0 8px 24px rgba(17, 70, 45, 0.08),
+    var(--shadow);
+}
+
+.top::before {
+  top: -1px;
+  right: 18px;
+  left: 18px;
+  height: 15px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='144' height='18' viewBox='0 0 144 18'%3E%3Cpath d='M0 2 Q18 15 36 2 T72 2 T108 2 T144 2' fill='none' stroke='%23136545' stroke-width='1.5'/%3E%3Ccircle cx='9' cy='7' r='3.3' fill='%23d52a38'/%3E%3Ccircle cx='27' cy='7' r='3.3' fill='%23e2ba4e'/%3E%3Ccircle cx='45' cy='7' r='3.3' fill='%23218a55'/%3E%3Ccircle cx='63' cy='7' r='3.3' fill='%23d52a38'/%3E%3Ccircle cx='81' cy='7' r='3.3' fill='%23e2ba4e'/%3E%3Ccircle cx='99' cy='7' r='3.3' fill='%23218a55'/%3E%3Ccircle cx='117' cy='7' r='3.3' fill='%23d52a38'/%3E%3Ccircle cx='135' cy='7' r='3.3' fill='%23e2ba4e'/%3E%3C/svg%3E");
+  background-position: center top;
+  background-size: 144px 18px;
+}
+
+.top::after {
+  min-height: 86px;
+  border: 1px solid #dabd75;
+  background-color: #0b5238;
+  background-image:
+    radial-gradient(
+      circle at 18px 18px,
+      rgba(255, 255, 255, 0.14) 1px,
+      transparent 1.8px
+    ),
+    radial-gradient(
+      circle at 40px 49px,
+      rgba(255, 255, 255, 0.11) 1px,
+      transparent 1.8px
+    ),
+    linear-gradient(105deg, #0d5a3b 0%, #176744 52%, #0d503a 100%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 75'%3E%3Cpath d='M40 3l2.4 5 5.5.8-4 3.9.9 5.5L40 15.6l-4.8 2.6.9-5.5-4-3.9 5.5-.8z' fill='%23f9dc78'/%3E%3Cpath d='M40 15L24 36h7L19 50h8L14 64h52L53 50h8L49 36h7z' fill='%2368bc80' stroke='%23bce9c5' stroke-width='1.5'/%3E%3Cpath d='M36 64h8v7h-8z' fill='%23d5aa70'/%3E%3Ccircle cx='39' cy='30' r='2.3' fill='%23f7c85d'/%3E%3Ccircle cx='32' cy='43' r='2.4' fill='%23f26467'/%3E%3Ccircle cx='48' cy='42' r='2.2' fill='%23f7c85d'/%3E%3Ccircle cx='26' cy='56' r='2.4' fill='%23f7c85d'/%3E%3Ccircle cx='42' cy='53' r='2.5' fill='%23f26467'/%3E%3Ccircle cx='54' cy='58' r='2.3' fill='%23f7c85d'/%3E%3C/svg%3E");
+  background-repeat: repeat, repeat, no-repeat, no-repeat;
+  background-position:
+    0 0,
+    22px 18px,
+    center,
+    right 16px center;
+  background-size:
+    64px 64px,
+    80px 80px,
+    cover,
+    74px 70px;
+  box-shadow: 0 7px 18px rgba(14, 85, 58, 0.18);
+  letter-spacing: 0.01em;
+}
+
+.top .brand::after {
+  top: -8px;
+  right: -9px;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.2));
+}
+
+.app-tab.active {
+  background: linear-gradient(135deg, #176543, #0d5038);
+  box-shadow:
+    inset 0 0 0 1px rgba(226, 190, 104, 0.55),
+    0 2px 6px rgba(14, 85, 58, 0.22);
+}
+
+.card {
+  border-color: color-mix(in srgb, var(--line) 80%, #d9b967);
+  box-shadow:
+    inset 0 2px 0 rgba(29, 114, 72, 0.72),
+    0 6px 18px rgba(20, 61, 42, 0.035),
+    var(--shadow);
+}
+
+.sidebar-identity-card h2::before {
+  content: '🎄 ';
+}
+
+.sidebar-form-card h2::before {
+  content: '✨ ';
+}
+
+.production-records-card h2::before,
+.coils-panel h2::before,
+.history-panel h2::before {
+  content: '❄️ ';
+}
+
+.login-shell {
+  position: relative;
+  background-image:
+    radial-gradient(ellipse at 10% 10%, rgba(22, 113, 70, 0.16), transparent 34%),
+    radial-gradient(ellipse at 90% 85%, rgba(201, 20, 29, 0.12), transparent 32%),
+    radial-gradient(circle, rgba(255, 255, 255, 0.82) 1px, transparent 2px),
+    radial-gradient(circle, rgba(255, 255, 255, 0.62) 1.2px, transparent 2px);
+  background-position:
+    center,
+    center,
+    0 0,
+    30px 38px;
+  background-size:
+    auto,
+    auto,
+    58px 62px,
+    96px 100px;
+}
+
+.login-card-wrap::before {
+  min-height: 94px;
+  padding: 15px 92px 15px 22px;
+  background-image:
+    radial-gradient(
+      circle at 12px 12px,
+      rgba(255, 255, 255, 0.15) 1px,
+      transparent 2px
+    ),
+    linear-gradient(110deg, #0d5a3b, #176744 55%, #0b5037),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 75'%3E%3Cpath d='M40 3l2.4 5 5.5.8-4 3.9.9 5.5L40 15.6l-4.8 2.6.9-5.5-4-3.9 5.5-.8z' fill='%23f9dc78'/%3E%3Cpath d='M40 15L24 36h7L19 50h8L14 64h52L53 50h8L49 36h7z' fill='%2368bc80' stroke='%23bce9c5' stroke-width='1.5'/%3E%3Cpath d='M36 64h8v7h-8z' fill='%23d5aa70'/%3E%3Ccircle cx='39' cy='30' r='2.3' fill='%23f7c85d'/%3E%3Ccircle cx='32' cy='43' r='2.4' fill='%23f26467'/%3E%3Ccircle cx='48' cy='42' r='2.2' fill='%23f7c85d'/%3E%3Ccircle cx='26' cy='56' r='2.4' fill='%23f7c85d'/%3E%3Ccircle cx='42' cy='53' r='2.5' fill='%23f26467'/%3E%3Ccircle cx='54' cy='58' r='2.3' fill='%23f7c85d'/%3E%3C/svg%3E");
+  background-repeat: repeat, no-repeat, no-repeat;
+  background-position:
+    0 0,
+    center,
+    right 14px center;
+  background-size:
+    50px 50px,
+    cover,
+    74px 70px;
+}
+
+.login-card {
+  border-color: #d5bc7b;
+  background-image: linear-gradient(
+    180deg,
+    rgba(255, 251, 238, 0.42),
+    transparent 70px
+  );
+}
+
+@media (max-width: 760px) {
+  .top::after {
+    min-height: 78px;
+    background-position:
+      0 0,
+      22px 18px,
+      center,
+      right 8px center;
+    background-size:
+      64px 64px,
+      80px 80px,
+      cover,
+      62px 60px;
+  }
+
+  .login-card-wrap::before {
+    min-height: 86px;
+    padding: 13px 76px 13px 15px;
+    background-position:
+      0 0,
+      center,
+      right 8px center;
+    background-size:
+      50px 50px,
+      cover,
+      62px 60px;
+  }
+
+  .app-tab.active {
+    background: linear-gradient(145deg, #176543, #0d5038);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .top::after {
+    background-size:
+      64px 64px,
+      80px 80px,
+      cover,
+      74px 70px;
+  }
+}
+
+@media print {
+  body {
+    background-image: none !important;
+  }
+
+  .top {
+    background-image: none !important;
+    border: 1px solid #999;
+    box-shadow: none;
+  }
+
+  .card {
+    box-shadow: none;
+  }
+}
+
+/* A ilustração fica sobre o painel, sem cobrir os controles. */
+.top::after,
+.login-card-wrap::before {
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 75'%3E%3Cpath d='M40 3l2.4 5 5.5.8-4 3.9.9 5.5L40 15.6l-4.8 2.6.9-5.5-4-3.9 5.5-.8z' fill='%23f9dc78'/%3E%3Cpath d='M40 15L24 36h7L19 50h8L14 64h52L53 50h8L49 36h7z' fill='%2368bc80' stroke='%23bce9c5' stroke-width='1.5'/%3E%3Cpath d='M36 64h8v7h-8z' fill='%23d5aa70'/%3E%3Ccircle cx='39' cy='30' r='2.3' fill='%23f7c85d'/%3E%3Ccircle cx='32' cy='43' r='2.4' fill='%23f26467'/%3E%3Ccircle cx='48' cy='42' r='2.2' fill='%23f7c85d'/%3E%3Ccircle cx='26' cy='56' r='2.4' fill='%23f7c85d'/%3E%3Ccircle cx='42' cy='53' r='2.5' fill='%23f26467'/%3E%3Ccircle cx='54' cy='58' r='2.3' fill='%23f7c85d'/%3E%3C/svg%3E"),
+    radial-gradient(
+      circle at 12px 12px,
+      rgba(255, 255, 255, 0.14) 1px,
+      transparent 2px
+    ),
+    linear-gradient(110deg, #0d5a3b, #176744 55%, #0b5037);
+  background-repeat: no-repeat, repeat, no-repeat;
+  background-position:
+    right 14px center,
+    0 0,
+    center;
+  background-size:
+    74px 70px,
+    50px 50px,
+    cover;
+}
+@media (max-width: 760px) {
+  .top::after,
+  .login-card-wrap::before {
+    background-position:
+      right 8px center,
+      0 0,
+      center;
+    background-size:
+      62px 60px,
+      50px 50px,
+      cover;
+  }
+}
+@media print {
+  .sidebar-identity-card h2::before,
+  .sidebar-form-card h2::before,
+  .production-records-card h2::before,
+  .coils-panel h2::before,
+  .history-panel h2::before {
+    content: none !important;
+  }
+}
