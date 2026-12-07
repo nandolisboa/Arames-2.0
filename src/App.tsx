@@ -1,13 +1,16 @@
 import type { User } from '@supabase/supabase-js';
-import { ClipboardList, Disc, History, Target } from 'lucide-react';
+import { ClipboardList, Disc, History, Moon, Sun, Target } from 'lucide-react';
 import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
 import { ARAMES_LOGO_DATA_URL } from './assets/logo';
 import { LoginScreen } from './components/LoginScreen';
+import { OfflineIndicator } from './components/OfflineIndicator';
 import { ProductionPanel } from './components/ProductionPanel';
+import { PWAInstallButton } from './components/PWAInstallButton';
 import { fmtMonthYear } from './constants';
 import { useAuthSession } from './hooks/useAuthSession';
 import { useCoilsData } from './hooks/useCoilsData';
 import { useProductionData } from './hooks/useProductionData';
+import { useTheme } from './hooks/useTheme';
 import { useToast } from './hooks/useToast';
 import { useToday } from './hooks/useToday';
 import type { AppProfile, AppTab } from './types';
@@ -30,6 +33,7 @@ export default function App() {
   const [coilsVisited, setCoilsVisited] = useState(false);
   const [historyVisited, setHistoryVisited] = useState(false);
 
+  const { theme, toggleTheme } = useTheme();
   const { toastMsg, notify } = useToast();
 
   const markHistoryStaleRef = useRef<() => void>(() => {});
@@ -135,15 +139,6 @@ export default function App() {
     };
   }, [resetCoils, resetProductionData, startForSession]);
 
-  useEffect(() => {
-    document.documentElement.classList.remove('dark');
-    try {
-      localStorage.removeItem('arames_theme');
-    } catch {
-      // ignore storage errors
-    }
-  }, []);
-
   const isAdmin = profile?.role === 'master';
   const readAll = profile?.role === 'master' || profile?.role === 'administration';
   const canSeeCoils = readAll;
@@ -230,6 +225,26 @@ export default function App() {
             </nav>
 
             <div className="who">
+              <span className="who-name" title={profile.display_name}>
+                {profile.display_name}
+              </span>
+              <PWAInstallButton />
+              <button
+                aria-label={
+                  theme === 'dark' ? 'Ativar tema claro' : 'Ativar tema escuro'
+                }
+                className="btn secondary small theme-toggle-btn"
+                id="themeToggleBtn"
+                title={theme === 'dark' ? 'Tema claro' : 'Tema escuro'}
+                type="button"
+                onClick={toggleTheme}
+              >
+                {theme === 'dark' ? (
+                  <Sun aria-hidden="true" size={15} />
+                ) : (
+                  <Moon aria-hidden="true" size={15} />
+                )}
+              </button>
               <button
                 className="btn secondary small"
                 id="logoutBtn"
@@ -318,6 +333,7 @@ export default function App() {
           <ProductionPanel
             allRows={allRows}
             currentMonth={currentMonth}
+            goalTargets={goalTargets}
             isAdmin={isAdmin}
             loadError={productionLoadError}
             loadingRows={loadingCurrentRows}
@@ -336,6 +352,7 @@ export default function App() {
         </div>
       )}
 
+      <OfflineIndicator />
       <div className={`toast${toastMsg ? '' : ' hidden'}`} id="toast">
         {toastMsg}
       </div>

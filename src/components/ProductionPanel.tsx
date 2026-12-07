@@ -1,6 +1,12 @@
 import { Search } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import { OPERATORS, PAGE_SIZE, fmtMonthYear, rowDate } from '../constants';
+import {
+  OPERATORS,
+  PAGE_SIZE,
+  fmtMonthYear,
+  isOperatorName,
+  rowDate,
+} from '../constants';
 import {
   createProductionPdfPreview,
   exportProductionExcel,
@@ -11,6 +17,7 @@ import { filterProductionRowsBySearch } from '../lib/search';
 import type {
   AppProfile,
   DateFilter,
+  GoalTargets,
   ProductionRow,
   ProductionSavePayload,
   RecordId,
@@ -28,6 +35,7 @@ interface ProductionPanelProps {
   readAll: boolean;
   todayStr: string;
   currentMonth: string;
+  goalTargets: GoalTargets;
   loadingRows: boolean;
   loadError: string;
   onRetryLoad: () => void;
@@ -52,6 +60,7 @@ export function ProductionPanel({
   readAll,
   todayStr,
   currentMonth,
+  goalTargets,
   loadingRows,
   loadError,
   onRetryLoad,
@@ -63,6 +72,9 @@ export function ProductionPanel({
 }: ProductionPanelProps) {
   const [mobileView, setMobileView] = useState<'form' | 'list'>('form');
   const [editRequest, setEditRequest] = useState<EditProductionRequest | null>(null);
+  const [repeatRequest, setRepeatRequest] = useState<EditProductionRequest | null>(
+    null
+  );
 
   const [dateFilter, setDateFilter] = useState<DateFilter>('month');
   const [productionSearch, setProductionSearch] = useState('');
@@ -94,6 +106,40 @@ export function ProductionPanel({
     [currentMonthRows]
   );
 
+  const totalTodayPieces = useMemo(
+    () =>
+      currentMonthRows
+        .filter((r) => rowDate(r.production_date) === todayStr)
+        .reduce((sum, row) => sum + (Number(row.total_pieces) || 0), 0),
+    [currentMonthRows, todayStr]
+  );
+
+  const recentMeasures = useMemo(() => {
+    const seen = new Set<string>();
+    const list: string[] = [];
+    for (const r of allRows) {
+      const m = r.measure.trim();
+      if (!m) continue;
+      const key = m.toLowerCase();
+      if (seen.has(key)) continue;
+      seen.add(key);
+      list.push(m);
+      if (list.length >= 12) break;
+    }
+    return list;
+  }, [allRows]);
+
+  const activeGoalTarget = useMemo(() => {
+    if (readAll) {
+      return OPERATORS.reduce((sum, op) => sum + (goalTargets[op] || 100000), 0);
+    }
+    const opName = profile?.display_name;
+    return opName && isOperatorName(opName) ? goalTargets[opName] || 100000 : 100000;
+  }, [goalTargets, profile?.display_name, readAll]);
+
+  const goalPct =
+    activeGoalTarget > 0 ? Math.round((totalMonthPieces / activeGoalTarget) * 100) : 0;
+
   const periodRows = useMemo(() => {
     if (dateFilter === 'today') {
       return currentMonthRows.filter((r) => rowDate(r.production_date) === todayStr);
@@ -124,9 +170,18 @@ export function ProductionPanel({
 
   const beginEdit = (r: ProductionRow) => {
     if (!isAdmin) return;
+    setRepeatRequest(null);
     setEditRequest((prev) => ({ row: r, seq: (prev?.seq ?? 0) + 1 }));
     setMobileView('form');
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const beginRepeat = (r: ProductionRow) => {
+    setEditRequest(null);
+    setRepeatRequest((prev) => ({ row: r, seq: (prev?.seq ?? 0) + 1 }));
+    setMobileView('form');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    onNotify('Dados preenchidos — informe a quantidade de pacotes.');
   };
 
   if (!visible) return null;
@@ -137,6 +192,7 @@ export function ProductionPanel({
     : profile?.display_name
       ? [profile.display_name]
       : [];
+  const isSingleOperator = !readAll && opsToRender.length === 1;
 
   const hasActiveFilter = dateFilter !== 'month' || productionSearch.trim().length > 0;
 
@@ -174,16 +230,26 @@ export function ProductionPanel({
 
       {!isAdministration && (
         <ProductionForm
-          key={editRequest ? `edit-${editRequest.seq}` : 'create'}
+          key={
+            editRequest
+              ? `edit-${editRequest.seq}`
+              : repeatRequest
+                ? `repeat-${repeatRequest.seq}`
+                : 'create'
+          }
           currentMonth={currentMonth}
           editRequest={editRequest}
           isAdmin={isAdmin}
           mobileHidden={mobileView !== 'form'}
           profile={profile}
+          recentMeasures={recentMeasures}
+          repeatRequest={repeatRequest}
           todayStr={todayStr}
           onCancelEdit={() => {
+            const wasEditing = editRequest !== null;
             setEditRequest(null);
-            setMobileView('list');
+            setRepeatRequest(null);
+            if (wasEditing) setMobileView('list');
           }}
           onNotify={onNotify}
           onSaveProduction={onSaveProduction}
@@ -199,6 +265,7 @@ export function ProductionPanel({
             savedId,
           }) => {
             setEditRequest(null);
+            setRepeatRequest(null);
             if (wasEdit) {
               setMobileView('list');
               return;
@@ -336,40 +403,68 @@ export function ProductionPanel({
           )}
         </div>
 
-        {readAll && (
-          <>
-            <div className="production-grand-total" aria-live="polite">
-              <div>
-                <span className="production-grand-total-label">
-                  Total de {currentMonthLabel}
-                </span>
-                <strong>
-                  {loadingRows
-                    ? 'Carregando…'
-                    : loadError
-                      ? 'Indisponível'
-                      : `${totalMonthPieces.toLocaleString('pt-BR')} peças`}
-                </strong>
-              </div>
-              {isAdministration && (
-                <button
-                  className="btn secondary small"
-                  disabled={loadingRows || !!loadError}
-                  type="button"
-                  onClick={() => setSummaryOpen(true)}
-                >
-                  Ver resumo
-                </button>
+        <div className="production-grand-total" aria-live="polite">
+          <div className="production-grand-total-metrics">
+            <div className="production-metric">
+              <span className="production-grand-total-label">Hoje</span>
+              <strong>
+                {loadingRows
+                  ? 'Carregando…'
+                  : loadError
+                    ? 'Indisponível'
+                    : `${totalTodayPieces.toLocaleString('pt-BR')} peças`}
+              </strong>
+            </div>
+            <div className="production-metric">
+              <span className="production-grand-total-label">
+                Total de {currentMonthLabel}
+              </span>
+              <strong>
+                {loadingRows
+                  ? 'Carregando…'
+                  : loadError
+                    ? 'Indisponível'
+                    : `${totalMonthPieces.toLocaleString('pt-BR')} peças`}
+              </strong>
+            </div>
+            <div className="production-metric production-metric-goal">
+              <span className="production-grand-total-label">Meta do mês</span>
+              <strong>
+                {loadingRows || loadError
+                  ? '—'
+                  : `${goalPct}% (${totalMonthPieces.toLocaleString('pt-BR')} / ${activeGoalTarget.toLocaleString('pt-BR')})`}
+              </strong>
+              {!loadingRows && !loadError && (
+                <div aria-hidden="true" className="goal-inline-track">
+                  <div
+                    className={`goal-inline-fill${
+                      totalMonthPieces >= activeGoalTarget ? ' complete' : ''
+                    }`}
+                    style={{ width: `${Math.min(goalPct, 100)}%` }}
+                  />
+                </div>
               )}
             </div>
-            <ProductionSummaryDialog
-              monthLabel={currentMonthLabel}
-              open={summaryOpen}
-              rows={currentMonthRows}
-              totalMonthPieces={totalMonthPieces}
-              onClose={() => setSummaryOpen(false)}
-            />
-          </>
+          </div>
+          {isAdministration && (
+            <button
+              className="btn secondary small"
+              disabled={loadingRows || !!loadError}
+              type="button"
+              onClick={() => setSummaryOpen(true)}
+            >
+              Ver resumo
+            </button>
+          )}
+        </div>
+        {readAll && (
+          <ProductionSummaryDialog
+            monthLabel={currentMonthLabel}
+            open={summaryOpen}
+            rows={currentMonthRows}
+            totalMonthPieces={totalMonthPieces}
+            onClose={() => setSummaryOpen(false)}
+          />
         )}
 
         <div className="production-filters-bar">
@@ -450,7 +545,9 @@ export function ProductionPanel({
               const isOnline = onlineOperators.has(op);
               const isExpanded = hasActiveFilter
                 ? searchExpandedOperators[op] !== false
-                : !!expandedOperators[op];
+                : isSingleOperator
+                  ? expandedOperators[op] !== false
+                  : !!expandedOperators[op];
 
               return (
                 <section key={op} className="operator">
@@ -461,6 +558,11 @@ export function ProductionPanel({
                     onClick={() => {
                       if (hasActiveFilter) {
                         setSearchExpandedOperators((prev) => ({
+                          ...prev,
+                          [op]: prev[op] === false,
+                        }));
+                      } else if (isSingleOperator) {
+                        setExpandedOperators((prev) => ({
                           ...prev,
                           [op]: prev[op] === false,
                         }));
@@ -496,6 +598,7 @@ export function ProductionPanel({
                       onPageChange={(nextPage) =>
                         setPages((prev) => ({ ...prev, [op]: nextPage }))
                       }
+                      onRepeat={!isAdministration ? beginRepeat : undefined}
                     />
                   )}
                 </section>

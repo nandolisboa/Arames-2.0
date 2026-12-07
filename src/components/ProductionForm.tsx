@@ -41,6 +41,8 @@ interface ProductionFormProps {
   currentMonth: string;
   mobileHidden: boolean;
   editRequest: EditProductionRequest | null;
+  repeatRequest?: EditProductionRequest | null;
+  recentMeasures?: string[];
   onCancelEdit: () => void;
   onSaveProduction: (
     params: ProductionSavePayload
@@ -66,37 +68,44 @@ export function ProductionForm({
   currentMonth,
   mobileHidden,
   editRequest,
+  repeatRequest = null,
+  recentMeasures = [],
   onCancelEdit,
   onSaveProduction,
   onSavedSuccess,
   onNotify,
 }: ProductionFormProps) {
-  const initialRow = editRequest && isAdmin ? editRequest.row : null;
+  const isEditMode = !!(editRequest && isAdmin);
+  const prefillRow = isEditMode
+    ? editRequest.row
+    : repeatRequest
+      ? repeatRequest.row
+      : null;
 
   const [date, setDate] = useState(() =>
-    initialRow ? rowDate(initialRow.production_date) : todayStr
+    isEditMode && prefillRow ? rowDate(prefillRow.production_date) : todayStr
   );
-  const [dateTouched, setDateTouched] = useState(() => initialRow !== null);
+  const [dateTouched, setDateTouched] = useState(() => isEditMode);
   const [operator, setOperator] = useState<OperatorName>(() =>
-    initialRow && isOperatorName(initialRow.operator) ? initialRow.operator : 'Fernando'
+    prefillRow && isOperatorName(prefillRow.operator) ? prefillRow.operator : 'Fernando'
   );
   const [kind, setKind] = useState<PackageKind>(() =>
-    initialRow && isPackageKind(initialRow.package_type)
-      ? initialRow.package_type
+    prefillRow && isPackageKind(prefillRow.package_type)
+      ? prefillRow.package_type
       : 'PACOTE'
   );
-  const [measure, setMeasure] = useState(() => initialRow?.measure || '');
+  const [measure, setMeasure] = useState(() => prefillRow?.measure || '');
   const [gauge, setGauge] = useState<GaugeType>(() =>
-    initialRow && isGaugeType(initialRow.gauge) ? initialRow.gauge : '3,8'
+    prefillRow && isGaugeType(prefillRow.gauge) ? prefillRow.gauge : '3,8'
   );
   const [pieces, setPieces] = useState(() =>
-    initialRow ? String(initialRow.pieces_per_unit) : ''
+    prefillRow ? String(prefillRow.pieces_per_unit) : ''
   );
   const [units, setUnits] = useState(() =>
-    initialRow ? String(initialRow.units) : ''
+    isEditMode && prefillRow ? String(prefillRow.units) : ''
   );
   const [editingId, setEditingId] = useState<RecordId | null>(() =>
-    initialRow ? initialRow.id : null
+    isEditMode && prefillRow ? prefillRow.id : null
   );
   const [saving, setSaving] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<
@@ -427,31 +436,45 @@ export function ProductionForm({
 
             {isAdmin ? (
               <div
-                className={`field identity-field${fieldErrors.operator ? ' is-invalid' : ''}`}
-                data-label="Responsável"
+                className={`field identity-field identity-operator-field${fieldErrors.operator ? ' is-invalid' : ''}`}
                 data-error={fieldErrors.operator || undefined}
+                data-label="Responsável"
                 id="operatorWrap"
               >
-                <button
-                  ref={operatorRef}
+                <div
                   aria-invalid={fieldErrors.operator ? 'true' : undefined}
-                  aria-label={`Responsável selecionado: ${operator}. Toque para mudar.`}
-                  className={`btn secondary package-kind-toggle ${operator === 'Fernando' ? 'operator-fernando' : operator === 'Angelo' ? 'operator-angelo' : 'operator-denerval'}`}
+                  aria-label="Responsável"
+                  aria-required="true"
+                  className="segmented-group segmented-3"
                   id="operator"
-                  type="button"
-                  onBlur={() => {
-                    if (operator) checkField('operator');
-                  }}
-                  onClick={() => {
-                    const currentIndex = OPERATORS.indexOf(operator);
-                    const nextOp =
-                      OPERATORS[(currentIndex + 1) % OPERATORS.length] ?? 'Fernando';
-                    setOperator(nextOp);
-                    checkField('operator', { operator: nextOp });
-                  }}
+                  role="radiogroup"
                 >
-                  {operator}
-                </button>
+                  {OPERATORS.map((op, idx) => {
+                    const selected = operator === op;
+                    const opClass =
+                      op === 'Fernando'
+                        ? 'operator-fernando'
+                        : op === 'Angelo'
+                          ? 'operator-angelo'
+                          : 'operator-denerval';
+                    return (
+                      <button
+                        key={op}
+                        ref={idx === 0 ? operatorRef : undefined}
+                        aria-checked={selected}
+                        className={`seg-btn ${opClass}${selected ? ' is-active' : ''}`}
+                        role="radio"
+                        type="button"
+                        onClick={() => {
+                          setOperator(op);
+                          checkField('operator', { operator: op });
+                        }}
+                      >
+                        {op}
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
             ) : (
               <div
@@ -488,23 +511,31 @@ export function ProductionForm({
                 data-error={fieldErrors.kind || undefined}
                 data-label="Pacote"
               >
-                <button
-                  ref={kindRef}
+                <div
                   aria-invalid={fieldErrors.kind ? 'true' : undefined}
-                  aria-label={`Pacote selecionado: ${kind}. Toque para mudar.`}
+                  aria-label="Pacote"
                   aria-required="true"
-                  className="btn secondary package-kind-toggle"
+                  className="segmented-group segmented-2x2"
                   id="kind"
-                  type="button"
-                  onClick={() => {
-                    const currentIndex = KINDS.indexOf(kind);
-                    const nextKind =
-                      KINDS[(currentIndex + 1) % KINDS.length] ?? 'PACOTE';
-                    applyKindValue(nextKind);
-                  }}
+                  role="radiogroup"
                 >
-                  {kind}
-                </button>
+                  {KINDS.map((k, idx) => {
+                    const selected = kind === k;
+                    return (
+                      <button
+                        key={k}
+                        ref={idx === 0 ? kindRef : undefined}
+                        aria-checked={selected}
+                        className={`seg-btn${selected ? ' is-active' : ''}`}
+                        role="radio"
+                        type="button"
+                        onClick={() => applyKindValue(k)}
+                      >
+                        {k}
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
 
               <div
@@ -512,24 +543,34 @@ export function ProductionForm({
                 data-error={fieldErrors.gauge || undefined}
                 data-label="Bitola"
               >
-                <button
-                  ref={gaugeRef}
+                <div
                   aria-invalid={fieldErrors.gauge ? 'true' : undefined}
-                  aria-label={`Bitola: ${gauge || 'não selecionada'}. Toque para mudar.`}
+                  aria-label="Bitola"
                   aria-required="true"
-                  className={`btn secondary gauge-toggle ${gaugeTextClass(gauge)}`}
+                  className="segmented-group segmented-4"
                   id="gauge"
-                  type="button"
-                  onClick={() => {
-                    const currentIndex = GAUGES.indexOf(gauge);
-                    const nextGauge =
-                      GAUGES[(currentIndex + 1) % GAUGES.length] ?? '3,8';
-                    setGauge(nextGauge);
-                    checkField('gauge', { gauge: nextGauge });
-                  }}
+                  role="radiogroup"
                 >
-                  {gauge || 'Bitola'}
-                </button>
+                  {GAUGES.map((g, idx) => {
+                    const selected = gauge === g;
+                    return (
+                      <button
+                        key={g}
+                        ref={idx === 0 ? gaugeRef : undefined}
+                        aria-checked={selected}
+                        className={`seg-btn ${gaugeTextClass(g)}${selected ? ' is-active' : ''}`}
+                        role="radio"
+                        type="button"
+                        onClick={() => {
+                          setGauge(g);
+                          checkField('gauge', { gauge: g });
+                        }}
+                      >
+                        {g}
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
             </div>
           </section>
@@ -550,6 +591,7 @@ export function ProductionForm({
                   aria-required="true"
                   autoComplete="off"
                   id="measure"
+                  list={recentMeasures.length > 0 ? 'recentMeasuresList' : undefined}
                   maxLength={40}
                   placeholder="ESTRIBO"
                   required
@@ -565,6 +607,13 @@ export function ProductionForm({
                   }}
                   onKeyDown={(e) => handleFieldEnter('measure', e)}
                 />
+                {recentMeasures.length > 0 && (
+                  <datalist id="recentMeasuresList">
+                    {recentMeasures.map((m) => (
+                      <option key={m} value={m} />
+                    ))}
+                  </datalist>
+                )}
               </div>
 
               <div
@@ -635,7 +684,7 @@ export function ProductionForm({
           </section>
 
           <div className="actions">
-            {editingId !== null && (
+            {(editingId !== null || repeatRequest !== null) && (
               <button
                 className="btn secondary"
                 id="cancelBtn"
@@ -645,7 +694,7 @@ export function ProductionForm({
                   onCancelEdit();
                 }}
               >
-                Cancelar
+                {editingId !== null ? 'Cancelar' : 'Limpar'}
               </button>
             )}
             <button

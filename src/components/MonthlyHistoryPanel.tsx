@@ -239,10 +239,8 @@ export function MonthlyHistoryPanel({
         <div>
           <h2>Histórico mensal</h2>
           <p className="history-subtitle">
-            Produção e bobinas dos meses anteriores a {fmtMonthYear(currentMonth)}. As
-            bobinas são agrupadas pelo mês em que foram colocadas (ou pelo cadastro
-            quando a data não foi informada). O histórico é calculado, não é um snapshot
-            imutável.
+            Produção e bobinas dos meses anteriores a {fmtMonthYear(currentMonth)},
+            agrupadas automaticamente pelos registros salvos.
           </p>
         </div>
         {availableClosedMonths.length > 0 && (

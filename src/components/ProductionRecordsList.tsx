@@ -9,6 +9,7 @@ interface ProductionRecordsListProps {
   onPageChange: (nextPage: number) => void;
   onEdit?: (row: ProductionRow) => void;
   onDelete?: (row: ProductionRow) => void;
+  onRepeat?: (row: ProductionRow) => void;
 }
 
 export function ProductionRecordsList({
@@ -18,11 +19,13 @@ export function ProductionRecordsList({
   onPageChange,
   onEdit,
   onDelete,
+  onRepeat,
 }: ProductionRecordsListProps) {
   const pageCount = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
   const safePage = Math.min(currentPage, pageCount - 1);
   const shown = rows.slice(safePage * PAGE_SIZE, (safePage + 1) * PAGE_SIZE);
   const canMutate = isAdmin && !!onEdit && !!onDelete;
+  const hasActions = canMutate || !!onRepeat;
 
   return (
     <>
@@ -36,7 +39,7 @@ export function ProductionRecordsList({
               <th className="num">PÇ/UNID.</th>
               <th className="num">UNIDADES</th>
               <th className="num">TOTAL PÇ</th>
-              {canMutate && <th />}
+              {hasActions && <th />}
             </tr>
           </thead>
           <tbody>
@@ -57,22 +60,35 @@ export function ProductionRecordsList({
                 <td className="num total-cell">
                   {Number(r.total_pieces).toLocaleString('pt-BR')}
                 </td>
-                {canMutate && (
+                {hasActions && (
                   <td className="saved-actions">
-                    <button
-                      className="btn secondary small"
-                      type="button"
-                      onClick={() => onEdit(r)}
-                    >
-                      Alterar
-                    </button>
-                    <button
-                      className="btn danger small"
-                      type="button"
-                      onClick={() => onDelete(r)}
-                    >
-                      Apagar
-                    </button>
+                    {onRepeat && (
+                      <button
+                        className="btn secondary small"
+                        type="button"
+                        onClick={() => onRepeat(r)}
+                      >
+                        Repetir
+                      </button>
+                    )}
+                    {canMutate && (
+                      <>
+                        <button
+                          className="btn secondary small"
+                          type="button"
+                          onClick={() => onEdit(r)}
+                        >
+                          Alterar
+                        </button>
+                        <button
+                          className="btn danger small"
+                          type="button"
+                          onClick={() => onDelete(r)}
+                        >
+                          Apagar
+                        </button>
+                      </>
+                    )}
                   </td>
                 )}
               </tr>
@@ -113,22 +129,35 @@ export function ProductionRecordsList({
                   {Number(r.units).toLocaleString('pt-BR')}
                 </span>
               </div>
-              {canMutate && (
+              {hasActions && (
                 <div className="mobile-record-actions">
-                  <button
-                    className="btn secondary small"
-                    type="button"
-                    onClick={() => onEdit(r)}
-                  >
-                    Alterar
-                  </button>
-                  <button
-                    className="btn danger small"
-                    type="button"
-                    onClick={() => onDelete(r)}
-                  >
-                    Apagar
-                  </button>
+                  {onRepeat && (
+                    <button
+                      className="btn secondary small"
+                      type="button"
+                      onClick={() => onRepeat(r)}
+                    >
+                      Repetir
+                    </button>
+                  )}
+                  {canMutate && (
+                    <>
+                      <button
+                        className="btn secondary small"
+                        type="button"
+                        onClick={() => onEdit(r)}
+                      >
+                        Alterar
+                      </button>
+                      <button
+                        className="btn danger small"
+                        type="button"
+                        onClick={() => onDelete(r)}
+                      >
+                        Apagar
+                      </button>
+                    </>
+                  )}
                 </div>
               )}
             </div>

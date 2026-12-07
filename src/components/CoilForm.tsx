@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import {
   GAUGES,
   MESSAGES,
+  WEIGHT_SOURCES,
   gaugeTextClass,
   isGaugeType,
   isWeightSource,
@@ -28,9 +29,12 @@ export interface EditCoilRequest {
 
 interface CoilFormProps {
   visible: boolean;
+  desktopHidden?: boolean;
   todayStr: string;
   editRequest: EditCoilRequest | null;
+  recentManufacturers?: string[];
   onCancelEdit: () => void;
+  onCloseForm?: () => void;
   onCreateCoil: (payload: CoilCreatePayload) => Promise<boolean>;
   onRequestUpdateCoil: (coil: CoilRow, payload: CoilUpdatePayload) => void;
   onNotify: (msg: string) => void;
@@ -89,9 +93,12 @@ function getInitialCoilValues(editRequest: EditCoilRequest | null, todayStr: str
 
 export function CoilForm({
   visible,
+  desktopHidden = false,
   todayStr,
   editRequest,
+  recentManufacturers = [],
   onCancelEdit,
+  onCloseForm,
   onCreateCoil,
   onRequestUpdateCoil,
   onNotify,
@@ -254,35 +261,46 @@ export function CoilForm({
 
   return (
     <section
-      className={`card${!visible ? ' mobile-pane-hidden' : ''}`}
+      className={`card${!visible ? ' mobile-pane-hidden' : ''}${desktopHidden ? ' desktop-form-hidden' : ''}`}
       id="coilFormCard"
     >
       <h2>{editingCoil ? 'Editar bobina' : 'Cadastrar bobina'}</h2>
       <div className="coil-form">
         <div
-          className={`field${fieldErrors.gauge ? ' is-invalid' : ''}`}
+          className={`field coil-gauge-field${fieldErrors.gauge ? ' is-invalid' : ''}`}
           data-error={fieldErrors.gauge || undefined}
         >
-          <label htmlFor="coilGauge">Bobina (mm)</label>
-          <button
-            ref={gaugeRef}
+          <span className="field-label" id="coilGaugeLabel">
+            Bobina (mm)
+          </span>
+          <div
             aria-invalid={fieldErrors.gauge ? 'true' : undefined}
-            aria-label={`Bobina (mm): ${coilGauge || 'não selecionada'}. Toque para mudar.`}
+            aria-labelledby="coilGaugeLabel"
             aria-required="true"
-            className={`btn secondary gauge-toggle ${gaugeTextClass(coilGauge)}`}
+            className="segmented-group segmented-4"
             id="coilGauge"
-            type="button"
-            onClick={() => {
-              const currentIndex = isGaugeType(coilGauge)
-                ? GAUGES.indexOf(coilGauge)
-                : -1;
-              const nextGauge = GAUGES[(currentIndex + 1) % GAUGES.length] ?? '3,8';
-              setCoilGauge(nextGauge);
-              checkField('gauge', { gauge: nextGauge });
-            }}
+            role="radiogroup"
           >
-            {coilGauge || 'Selecione'}
-          </button>
+            {GAUGES.map((g, idx) => {
+              const selected = coilGauge === g;
+              return (
+                <button
+                  key={g}
+                  ref={idx === 0 ? gaugeRef : undefined}
+                  aria-checked={selected}
+                  className={`seg-btn ${gaugeTextClass(g)}${selected ? ' is-active' : ''}`}
+                  role="radio"
+                  type="button"
+                  onClick={() => {
+                    setCoilGauge(g);
+                    checkField('gauge', { gauge: g });
+                  }}
+                >
+                  {g}
+                </button>
+              );
+            })}
+          </div>
         </div>
 
         <div
@@ -295,6 +313,9 @@ export function CoilForm({
             aria-invalid={fieldErrors.manufacturer ? 'true' : undefined}
             autoComplete="off"
             id="coilManufacturer"
+            list={
+              recentManufacturers.length > 0 ? 'recentManufacturersList' : undefined
+            }
             maxLength={80}
             placeholder="Fabricante"
             type="text"
@@ -305,6 +326,13 @@ export function CoilForm({
               checkField('manufacturer', { manufacturer: val });
             }}
           />
+          {recentManufacturers.length > 0 && (
+            <datalist id="recentManufacturersList">
+              {recentManufacturers.map((m) => (
+                <option key={m} value={m} />
+              ))}
+            </datalist>
+          )}
         </div>
 
         {(coilSource === 'ETIQUETA' || coilSource === 'AMBOS') && (
@@ -355,31 +383,40 @@ export function CoilForm({
           </div>
         )}
 
-        <div className="field">
-          <label htmlFor="coilSource">Peso informado por</label>
-          <button
-            aria-label={`Peso informado por: ${formatWeightSourceLabel(coilSource)}. Toque para mudar.`}
-            className="btn secondary"
+        <div className="field coil-source-field">
+          <span className="field-label" id="coilSourceLabel">
+            Peso informado por
+          </span>
+          <div
+            aria-labelledby="coilSourceLabel"
+            className="segmented-group segmented-3"
             id="coilSource"
-            type="button"
-            onClick={() => {
-              const nextSource: WeightSource =
-                coilSource === 'ETIQUETA'
-                  ? 'BALANCA'
-                  : coilSource === 'BALANCA'
-                    ? 'AMBOS'
-                    : 'ETIQUETA';
-              setCoilSource(nextSource);
-              setFieldErrors((prev) => {
-                const next = { ...prev };
-                if (nextSource === 'BALANCA') delete next.labelWeight;
-                if (nextSource === 'ETIQUETA') delete next.scaleWeight;
-                return next;
-              });
-            }}
+            role="radiogroup"
           >
-            {formatWeightSourceLabel(coilSource)}
-          </button>
+            {WEIGHT_SOURCES.map((src) => {
+              const selected = coilSource === src;
+              return (
+                <button
+                  key={src}
+                  aria-checked={selected}
+                  className={`seg-btn${selected ? ' is-active' : ''}`}
+                  role="radio"
+                  type="button"
+                  onClick={() => {
+                    setCoilSource(src);
+                    setFieldErrors((prev) => {
+                      const next = { ...prev };
+                      if (src === 'BALANCA') delete next.labelWeight;
+                      if (src === 'ETIQUETA') delete next.scaleWeight;
+                      return next;
+                    });
+                  }}
+                >
+                  {formatWeightSourceLabel(src)}
+                </button>
+              );
+            })}
+          </div>
         </div>
 
         <div
@@ -522,16 +559,7 @@ export function CoilForm({
       </div>
 
       <div className="actions">
-        <button
-          className="btn"
-          disabled={saving}
-          id="saveCoilBtn"
-          type="button"
-          onClick={() => void handleSave()}
-        >
-          {saving ? 'Salvando…' : editingCoil ? 'Revisar edição' : 'Salvar bobina'}
-        </button>
-        {editingCoil && (
+        {editingCoil ? (
           <button
             className="btn secondary"
             type="button"
@@ -542,7 +570,26 @@ export function CoilForm({
           >
             Cancelar edição
           </button>
+        ) : (
+          onCloseForm && (
+            <button
+              className="btn secondary desktop-only-btn"
+              type="button"
+              onClick={onCloseForm}
+            >
+              Fechar
+            </button>
+          )
         )}
+        <button
+          className="btn"
+          disabled={saving}
+          id="saveCoilBtn"
+          type="button"
+          onClick={() => void handleSave()}
+        >
+          {saving ? 'Salvando…' : editingCoil ? 'Revisar edição' : 'Salvar bobina'}
+        </button>
       </div>
     </section>
   );

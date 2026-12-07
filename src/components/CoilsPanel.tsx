@@ -91,6 +91,9 @@ export function CoilsPanel({
   >(null);
   const [coilSearch, setCoilSearch] = useState('');
   const [coilMonthFilter, setCoilMonthFilter] = useState<string>('all');
+  const [coilStatusFilter, setCoilStatusFilter] = useState<
+    'all' | 'active' | 'finished'
+  >('all');
   const [reportMonth, setReportMonth] = useState<string>(() => currentMonth);
   const [page, setPage] = useState(0);
   const [expandedDays, setExpandedDays] = useState<Record<string, boolean>>({});
@@ -98,9 +101,35 @@ export function CoilsPanel({
     {}
   );
   const [mobileView, setMobileView] = useState<'form' | 'list'>('list');
+  const [formOpen, setFormOpen] = useState(false);
   const [exporting, setExporting] = useState(false);
 
   const [pdfPreview, setPdfPreview] = useState<PdfPreviewData | null>(null);
+
+  const recentManufacturers = useMemo(() => {
+    const seen = new Set<string>();
+    const list: string[] = [];
+    for (const c of coilRows) {
+      const m = c.manufacturer.trim();
+      if (!m) continue;
+      const key = m.toLowerCase();
+      if (seen.has(key)) continue;
+      seen.add(key);
+      list.push(m);
+      if (list.length >= 15) break;
+    }
+    return list;
+  }, [coilRows]);
+
+  const activeByMachine = useMemo(() => {
+    const machines = [1, 2, 3, 4, 5] as const;
+    return machines.map((machineNumber) => {
+      const activeCoil = coilRows.find(
+        (c) => Number(c.machine_number) === machineNumber && c.is_finalized === false
+      );
+      return { machineNumber, coil: activeCoil ?? null };
+    });
+  }, [coilRows]);
 
   const availableMonths = useMemo(() => {
     const months = new Set<string>([currentMonth]);
@@ -120,8 +149,14 @@ export function CoilsPanel({
       coilMonthFilter === 'all'
         ? coilRows
         : coilRows.filter((c) => coilReferenceDate(c).slice(0, 7) === coilMonthFilter);
-    return filterCoilsBySearch(byMonth, coilSearch);
-  }, [coilRows, coilSearch, coilMonthFilter]);
+    const byStatus =
+      coilStatusFilter === 'active'
+        ? byMonth.filter((c) => c.is_finalized === false)
+        : coilStatusFilter === 'finished'
+          ? byMonth.filter((c) => c.is_finalized === true)
+          : byMonth;
+    return filterCoilsBySearch(byStatus, coilSearch);
+  }, [coilRows, coilSearch, coilMonthFilter, coilStatusFilter]);
 
   const dayGroups = useMemo(() => {
     const map = new Map<string, CoilRow[]>();
@@ -164,6 +199,7 @@ export function CoilsPanel({
   };
 
   const startEdit = (coil: CoilRow) => {
+    setFormOpen(true);
     setEditRequest((prev) => ({ coil, seq: (prev?.seq ?? 0) + 1 }));
     setMobileView('form');
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -185,6 +221,7 @@ export function CoilsPanel({
     if (ok) {
       onNotify('Edição da bobina salva');
       setEditRequest(null);
+      setFormOpen(false);
       setMobileView('list');
     }
   };
@@ -193,6 +230,11 @@ export function CoilsPanel({
     const parts: string[] = [];
     if (coilMonthFilter !== 'all') {
       parts.push(`Mês: ${fmtMonthYear(coilMonthFilter)}`);
+    }
+    if (coilStatusFilter === 'active') {
+      parts.push('Status: Em uso');
+    } else if (coilStatusFilter === 'finished') {
+      parts.push('Status: Finalizadas');
     }
     const trimmedQuery = coilSearch.trim();
     if (trimmedQuery) {
@@ -275,13 +317,17 @@ export function CoilsPanel({
       {isAdmin && (
         <CoilForm
           key={editRequest ? `edit-${editRequest.seq}` : 'create'}
+          desktopHidden={!formOpen && !editRequest}
           editRequest={editRequest}
+          recentManufacturers={recentManufacturers}
           todayStr={todayStr}
           visible={mobileView === 'form'}
           onCancelEdit={() => {
             setEditRequest(null);
+            setFormOpen(false);
             setMobileView('list');
           }}
+          onCloseForm={() => setFormOpen(false)}
           onCreateCoil={async (payload) => {
             const ok = await onSaveCoil(payload);
             if (ok) setPage(0);
@@ -300,6 +346,24 @@ export function CoilsPanel({
         <div className="sectionhead">
           <h2>Bobinas salvas por dia</h2>
           <div className="tools">
+            {isAdmin && (
+              <button
+                aria-expanded={formOpen || !!editRequest}
+                className="btn small desktop-only-btn"
+                id="toggleCoilFormBtn"
+                type="button"
+                onClick={() => {
+                  if (editRequest) {
+                    setEditRequest(null);
+                    setFormOpen(false);
+                  } else {
+                    setFormOpen((prev) => !prev);
+                  }
+                }}
+              >
+                {formOpen || editRequest ? 'Ocultar cadastro' : '+ Cadastrar bobina'}
+              </button>
+            )}
             <select
               aria-label="Mês para relatório mensal de bobinas"
               className="print-operator-select"
@@ -343,6 +407,36 @@ export function CoilsPanel({
           </div>
         </div>
 
+        {coilsLoaded && !coilsLoading && !coilsError && (
+          <div aria-label="Bobinas em uso por máquina" className="machine-status-grid">
+            {activeByMachine.map(({ machineNumber, coil }) => (
+              <div
+                key={machineNumber}
+                className={`machine-status-card${coil ? ' has-coil' : ''}`}
+              >
+                <div className="machine-status-head">
+                  <span className="machine-status-title">Máquina {machineNumber}</span>
+                  <span className="machine-status-state">
+                    {coil ? 'Em uso' : 'Livre'}
+                  </span>
+                </div>
+                {coil ? (
+                  <div className="machine-status-body">
+                    <strong className={gaugeTextClass(coil.gauge)}>
+                      {coil.gauge} mm
+                    </strong>
+                    <span className="machine-status-maker" title={coil.manufacturer}>
+                      {coil.manufacturer}
+                    </span>
+                  </div>
+                ) : (
+                  <div className="machine-status-empty">Sem bobina em uso</div>
+                )}
+              </div>
+            ))}
+          </div>
+        )}
+
         <div className="production-filters-bar">
           <div className="field coil-search-field search-input-wrap">
             <Search aria-hidden="true" className="search-icon" size={16} />
@@ -359,6 +453,33 @@ export function CoilsPanel({
                 setSearchExpandedDays({});
               }}
             />
+          </div>
+          <div
+            aria-label="Filtrar bobinas por status"
+            className="period-filter-group"
+            role="group"
+          >
+            {(
+              [
+                { value: 'all', label: 'Todas' },
+                { value: 'active', label: 'Em uso' },
+                { value: 'finished', label: 'Finalizadas' },
+              ] as const
+            ).map((opt) => (
+              <button
+                key={opt.value}
+                aria-pressed={coilStatusFilter === opt.value}
+                className={`period-filter-btn${coilStatusFilter === opt.value ? ' active' : ''}`}
+                type="button"
+                onClick={() => {
+                  setCoilStatusFilter(opt.value);
+                  setPage(0);
+                  setSearchExpandedDays({});
+                }}
+              >
+                {opt.label}
+              </button>
+            ))}
           </div>
           <select
             aria-label="Filtrar lista de bobinas por mês"
