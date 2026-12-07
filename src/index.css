@@ -3493,3 +3493,63 @@ body {
     content: none !important;
   }
 }
+
+/* Guirlanda e presentes decoram a entrada sem bloquear o login. */
+.login-shell::before,
+.login-shell::after {
+  position: absolute;
+  right: 0;
+  left: 0;
+  z-index: 0;
+  content: '';
+  pointer-events: none;
+}
+
+.login-shell::before {
+  top: 0;
+  height: 64px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='64' viewBox='0 0 240 64'%3E%3Cpath d='M0 3 Q60 56 120 3 T240 3' fill='none' stroke='%230e5639' stroke-width='3'/%3E%3Cpath d='M15 13v8 M40 27v8 M65 30v8 M90 24v8 M113 9v8 M135 13v8 M160 27v8 M185 30v8 M210 24v8 M233 9v8' stroke='%230e5639' stroke-width='2'/%3E%3Ccircle cx='15' cy='24' r='5' fill='%23d71d2b'/%3E%3Ccircle cx='40' cy='38' r='5' fill='%23e4b832'/%3E%3Ccircle cx='65' cy='41' r='5' fill='%2329975b'/%3E%3Ccircle cx='90' cy='35' r='5' fill='%23d71d2b'/%3E%3Ccircle cx='113' cy='20' r='5' fill='%23e4b832'/%3E%3Ccircle cx='135' cy='24' r='5' fill='%2329975b'/%3E%3Ccircle cx='160' cy='38' r='5' fill='%23d71d2b'/%3E%3Ccircle cx='185' cy='41' r='5' fill='%23e4b832'/%3E%3Ccircle cx='210' cy='35' r='5' fill='%2329975b'/%3E%3Ccircle cx='233' cy='20' r='5' fill='%23d71d2b'/%3E%3C/svg%3E");
+  background-position: center top;
+  background-repeat: repeat-x;
+  background-size: 240px 64px;
+}
+
+.login-shell::after {
+  bottom: 0;
+  height: 110px;
+  opacity: 0.85;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='100' viewBox='0 0 140 100'%3E%3Cpath d='M8 43h60v50H8z' fill='%23c92835'/%3E%3Cpath d='M4 38h68v12H4z' fill='%23a81527'/%3E%3Cpath d='M31 38h13v55H31z' fill='%23f1cb6a'/%3E%3Cpath d='M37 37C8 25 21 11 37 32 52 10 66 25 37 37z' fill='none' stroke='%23d7ae4d' stroke-width='5'/%3E%3Cpath d='M78 57h48v36H78z' fill='%231c8052'/%3E%3Cpath d='M74 52h56v10H74z' fill='%230b603c'/%3E%3Cpath d='M96 52h10v41H96z' fill='%23eac76b'/%3E%3Cpath d='M101 51C78 42 88 31 101 47 113 31 123 42 101 51z' fill='none' stroke='%23d7ae4d' stroke-width='4'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Cpath d='M50 3l3 8 8 1-6 6 1 8-6-4-7 4 1-8-6-6 8-1z' fill='%23ddb848'/%3E%3Cpath d='M50 19L30 43h10L23 61h10L14 83h72L67 61h10L60 43h10z' fill='%231a8352'/%3E%3Cpath d='M45 83h10v12H45z' fill='%2397674b'/%3E%3Ccircle cx='50' cy='35' r='3' fill='%23e5c564'/%3E%3Ccircle cx='38' cy='53' r='3' fill='%23d72f39'/%3E%3Ccircle cx='61' cy='52' r='3' fill='%23e5c564'/%3E%3Ccircle cx='32' cy='73' r='3' fill='%23e5c564'/%3E%3Ccircle cx='50' cy='67' r='3' fill='%23d72f39'/%3E%3Ccircle cx='68' cy='74' r='3' fill='%23d72f39'/%3E%3C/svg%3E");
+  background-position:
+    left 24px bottom,
+    right 26px bottom;
+  background-repeat: no-repeat;
+  background-size:
+    140px 100px,
+    100px 100px;
+}
+
+.login-card-wrap {
+  position: relative;
+  z-index: 1;
+}
+
+@media (max-width: 760px) {
+  .login-shell::after {
+    opacity: 0.4;
+    background-position:
+      left 4px bottom,
+      right 4px bottom;
+    background-size:
+      92px 66px,
+      70px 70px;
+  }
+}
+
+@media print {
+  .login-shell::before,
+  .login-shell::after {
+    display: none !important;
+  }
+}
