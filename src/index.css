@@ -3034,3 +3034,81 @@ select.coil-month-filter {
     display: none !important;
   }
 }
+
+/* Natal: decoração visual sem alterar os fluxos ou os dados. */
+.top {
+  position: relative;
+  margin-bottom: 112px;
+}
+
+.top::before {
+  position: absolute;
+  top: 2px;
+  right: 14px;
+  left: 14px;
+  height: 5px;
+  background-image:
+    radial-gradient(circle, #c9141d 2px, transparent 2.5px),
+    radial-gradient(circle, #16804f 2px, transparent 2.5px),
+    radial-gradient(circle, #d5a83f 2px, transparent 2.5px);
+  background-position:
+    0 0,
+    16px 0,
+    32px 0;
+  background-size: 48px 5px;
+  content: '';
+  pointer-events: none;
+}
+
+.top::after,
+.login-card-wrap::before {
+  display: block;
+  padding: 17px 22px;
+  border: 1px solid #1a674a;
+  border-radius: 12px;
+  background: #14563f;
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.5;
+  white-space: pre-line;
+  content: '★  Um Natal de boas conquistas\a     Arames Brasil • seguimos juntos!';
+}
+
+.top::after {
+  position: absolute;
+  top: calc(100% + 12px);
+  right: 0;
+  left: 0;
+  min-height: 78px;
+  pointer-events: none;
+}
+
+.login-card-wrap::before {
+  margin-bottom: 16px;
+  text-align: center;
+}
+
+@media (max-width: 760px) {
+  .top {
+    margin-bottom: 108px;
+  }
+
+  .top::after,
+  .login-card-wrap::before {
+    padding: 14px 16px;
+    font-size: 13px;
+  }
+}
+
+@media print {
+  .top::before,
+  .top::after,
+  .login-card-wrap::before {
+    display: none !important;
+  }
+
+  .top {
+    margin-bottom: 16px;
+  }
+}
