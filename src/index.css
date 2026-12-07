@@ -20,29 +20,29 @@
   --btn-secondary-bg: #f4f6f8;
   --btn-secondary-border: #d5dbe1;
   --btn-secondary-hover: #eaeef2;
-  --btn-danger-bg: #fff2f2;
-  --btn-danger-border: #f4cfcf;
-  --btn-danger-text: #c9141d;
-  --btn-danger-hover: #ffe4e4;
+  --btn-danger-bg: #fff8e8;
+  --btn-danger-border: #e5d3a4;
+  --btn-danger-text: #104c35;
+  --btn-danger-hover: #f3e7c8;
   --tab-text: #475569;
   --tab-hover-bg: rgba(255, 255, 255, 0.65);
   --nav-mobile-bg: rgba(255, 255, 255, 0.96);
   --backdrop: rgba(15, 23, 42, 0.45);
-  --invalid-bg: #fffafa;
-  --invalid-border: #c62828;
-  --invalid-text: #b42318;
+  --invalid-bg: #fffaf0;
+  --invalid-border: #936b1d;
+  --invalid-text: #795719;
   --toast-bg: #111827;
   --toast-text: #ffffff;
   --preview-well: #525659;
   --goal-track-bg: #e8edf1;
   --goal-complete-bg: #111827;
   --gauge-38: #111827;
-  --gauge-42: #dc2626;
+  --gauge-42: #3e7a55;
   --gauge-50: #b45309;
   --gauge-60: #1d4ed8;
-  --blue: #e61923;
-  --accent: #e61923;
-  --red: #c9141d;
+  --blue: #176145;
+  --accent: #176145;
+  --red: #104c35;
   --shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
   --brand-plate-bg: transparent;
   --config-well-bg: #f4f6f9;
@@ -89,24 +89,24 @@
   --btn-secondary-bg: #232832;
   --btn-secondary-border: #363e4d;
   --btn-secondary-hover: #2c323f;
-  --btn-danger-bg: #33181b;
-  --btn-danger-border: #6b252b;
-  --btn-danger-text: #fca5a5;
-  --btn-danger-hover: #471f23;
+  --btn-danger-bg: #352f1e;
+  --btn-danger-border: #77642f;
+  --btn-danger-text: #e5cd91;
+  --btn-danger-hover: #493b20;
   --tab-text: #9aa4b2;
   --tab-hover-bg: rgba(255, 255, 255, 0.07);
   --nav-mobile-bg: rgba(24, 27, 33, 0.96);
   --backdrop: rgba(0, 0, 0, 0.72);
-  --invalid-bg: #2a1618;
-  --invalid-border: #ef4444;
-  --invalid-text: #fca5a5;
+  --invalid-bg: #312b1e;
+  --invalid-border: #b0842d;
+  --invalid-text: #e5cd91;
   --toast-bg: #f1f5f9;
   --toast-text: #111827;
   --preview-well: #111317;
   --goal-track-bg: #2a303b;
   --goal-complete-bg: #f1f5f9;
   --gauge-38: #f1f5f9;
-  --gauge-42: #f87171;
+  --gauge-42: #d3b568;
   --gauge-50: #fbbf24;
   --gauge-60: #60a5fa;
   --shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
@@ -165,7 +165,7 @@ button {
 button:focus-visible,
 input:focus-visible,
 select:focus-visible {
-  outline: 2px solid #e61923;
+  outline: 2px solid #176145;
   outline-offset: 2px;
 }
 
@@ -244,9 +244,9 @@ select:focus-visible {
 }
 
 .app-tab.active {
-  background: #e61923;
+  background: #176145;
   color: #fff;
-  box-shadow: 0 1px 2px rgba(230, 25, 35, 0.25);
+  box-shadow: 0 1px 2px rgba(23, 97, 69, 0.25);
 }
 
 .mobile-view-switch {
@@ -312,7 +312,7 @@ select:focus-visible {
   border-radius: 8px;
   padding: 10px 16px;
   min-height: 40px;
-  background: #e61923;
+  background: #176145;
   color: #fff;
   font-weight: 600;
   font-size: 14px;
@@ -323,7 +323,7 @@ select:focus-visible {
 }
 
 .btn:hover {
-  background: #c9141d;
+  background: #104c35;
 }
 
 .btn:active:not(:disabled) {
@@ -410,8 +410,8 @@ input[type='date'] {
 input:focus,
 select:focus {
   outline: none;
-  border-color: #e61923;
-  box-shadow: 0 0 0 3px rgba(230, 25, 35, 0.16);
+  border-color: #176145;
+  box-shadow: 0 0 0 3px rgba(23, 97, 69, 0.16);
 }
 
 .total {
@@ -577,8 +577,8 @@ select:focus {
 #formCard .field input:focus,
 #formCard .field select:focus {
   outline: none;
-  border-color: #e61923;
-  box-shadow: 0 0 0 3px rgba(230, 25, 35, 0.16);
+  border-color: #176145;
+  box-shadow: 0 0 0 3px rgba(23, 97, 69, 0.16);
 }
 
 #formCard .field .total {
@@ -635,7 +635,7 @@ select:focus {
 #identityCard .field.is-invalid .segmented-group,
 #coilFormCard .field.is-invalid .segmented-group {
   border: 1px solid var(--invalid-border);
-  box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.16);
+  box-shadow: 0 0 0 2px rgba(176, 132, 45, 0.16);
   background: var(--invalid-bg);
 }
 
@@ -815,7 +815,7 @@ select.print-operator-select {
 }
 
 .operator-toggle:focus-visible {
-  outline: 2px solid #e61923;
+  outline: 2px solid #176145;
   outline-offset: -2px;
 }
 
@@ -840,8 +840,8 @@ select.print-operator-select {
 }
 
 .operator-toggle[aria-expanded='true'] .operator-btn-label {
-  background: #e61923;
-  border-color: #e61923;
+  background: #176145;
+  border-color: #176145;
   color: #fff;
 }
 
@@ -966,7 +966,7 @@ select.print-operator-select {
   height: 8px;
   border-radius: 50%;
   margin-right: 8px;
-  background: #c53b3b;
+  background: #89958b;
 }
 
 .presence-dot.is-online {
@@ -1374,7 +1374,7 @@ select.coil-month-filter {
 .goal-fill {
   height: 100%;
   width: 0;
-  background: #e61923;
+  background: #176145;
   border-radius: 999px;
   transition: width 250ms ease;
 }
@@ -3146,7 +3146,7 @@ body {
 
 .login-top-bar .brand {
   border: 1px solid #e0e6df;
-  border-top: 3px solid #ba2430;
+  border-top: 3px solid #176145;
   border-radius: 14px;
   background: #fff;
   box-shadow: 0 8px 22px rgba(22, 56, 39, 0.08);
@@ -3222,4 +3222,38 @@ body {
   .production-sidebar {
     box-shadow: none;
   }
+}
+
+/* Recolorir o vermelho do logotipo para verde, preservando tons neutros. */
+.brand-logo {
+  filter: hue-rotate(108deg) saturate(0.94) contrast(1.04);
+}
+
+.login-top-bar .brand-logo {
+  filter: hue-rotate(108deg) saturate(0.94) contrast(1.04);
+}
+
+:root {
+  --accent: #176145;
+  --blue: #176145;
+  --red: #104c35;
+  --btn-danger-bg: #f8f0da;
+  --btn-danger-border: #dfc98f;
+  --btn-danger-text: #745617;
+  --btn-danger-hover: #f0e3bd;
+  --invalid-bg: #fff8e8;
+  --invalid-border: #b0842d;
+  --invalid-text: #795719;
+  --gauge-42: #43805b;
+}
+
+:root.dark {
+  --btn-danger-bg: #332d1e;
+  --btn-danger-border: #78662f;
+  --btn-danger-text: #e8d196;
+  --btn-danger-hover: #453a21;
+  --invalid-bg: #342d1d;
+  --invalid-border: #b0842d;
+  --invalid-text: #e5cd91;
+  --gauge-42: #8ac49d;
 }
